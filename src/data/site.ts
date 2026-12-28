@@ -39,11 +39,12 @@ export const work = [
     points: [
       ['Two platforms', 'One for pharmacies, one for the team behind them. Both rebuilt on a new stack.'],
       ['Couriers', 'Canada Post, Purolator, Uber and in‑house drivers, all connected.'],
+      ['Serverless backend', 'Quotes, bookings and tracking, running as small Python functions on AWS.'],
       ['Announcements', 'Messages from admins to pharmacies, with read receipts.'],
       ['Payments', 'Payments through Authorize.net, invoices through QuickBooks.'],
       ['Partners', 'Other applications plug in through the API.'],
     ],
-    stack: 'React, Node.js, Express, Electron',
+    stack: 'React, TypeScript, Python, AWS Lambda, Node.js, Electron',
   },
 ] as const;
 
@@ -71,8 +72,8 @@ export const earlier = {
 };
 
 export const facts = [
-  ['Mostly', 'TypeScript, React, Node.js, Express, PostgreSQL'],
-  ['Also', 'Astro, Next.js, Vue, Angular, NestJS, Electron, Python, MySQL, MongoDB'],
+  ['Mostly', 'TypeScript, React, Python, Node.js, PostgreSQL'],
+  ['Also', 'AWS Lambda, Express, NestJS, Next.js, Astro, Vue, Angular, Electron, MySQL, MongoDB'],
   ['Studied', 'Software engineering at INSAT, Tunis'],
   ['Speaks', 'Arabic, English, French, some Spanish'],
 ];
