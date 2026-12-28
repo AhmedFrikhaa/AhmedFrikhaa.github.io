@@ -1,0 +1,81 @@
+---
+import '@fontsource-variable/karla';
+import '../styles/global.css';
+import { site } from '../data/site';
+interface Props { title?: string; description?: string }
+const { title = site.title, description = site.description } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={url} />
+    <link rel="canonical" href={url} />
+    <script is:inline>
+      // Dark is the default. Runs before the first paint, so a saved light theme never flashes.
+      try {
+        if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
+      } catch {}
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="page">
+      <header>
+        <a class="name" href="/">{site.name}</a>
+        <nav aria-label="Main">
+          <a href="/#work">Work</a>
+          <a href="/#agents">Agents</a>
+          <a href="/#contact">Contact</a>
+          {site.cv && <a href={site.cv}>CV</a>}
+          <button type="button" id="theme" aria-label="Dark mode" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="moon" d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z" />
+              <g class="sun"><circle cx="12" cy="12" r="4.200" /><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400" /></g>
+            </svg>
+          </button>
+        </nav>
+      </header>
+      <main id="main"><slot /></main>
+    </div>
+  </body>
+</html>
+
+<style>
+  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px clamp(4px, 1vw, 12px); }
+  header a { text-decoration: none; padding-block: 11px; }
+  .name { font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+  nav { display: flex; gap: clamp(13px, 2.4vw, 34px); }
+  nav a:hover { text-decoration: underline; }
+  nav { align-items: center; }
+  button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--panel); color: var(--ink); cursor: pointer; }
+  button:hover { color: var(--blue); }
+  svg { width: 21px; fill: none; stroke: currentColor; stroke-width: 1.900; stroke-linecap: round; stroke-linejoin: round; }
+  .sun { display: none; }
+  button[aria-pressed='true'] .sun { display: inline; }
+  button[aria-pressed='true'] .moon { display: none; }
+  @media (max-width: 460px) { nav a[href='/#agents'] { display: none; } }
+  @media (max-width: 400px) { header { font-size: 16px; } }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const button = document.querySelector('#theme')!;
+  const isDark = () => root.dataset.theme === 'dark';
+  const sync = () => button.setAttribute('aria-pressed', String(isDark()));
+
+  button.addEventListener('click', () => {
+    root.dataset.theme = isDark() ? 'light' : 'dark';
+    try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+    sync();
+  });
+  sync();
+</script>

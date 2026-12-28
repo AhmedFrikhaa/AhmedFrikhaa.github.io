@@ -1,0 +1,100 @@
+---
+import { agents } from '../data/site';
+---
+<section id="agents" class="panel agents" aria-labelledby="agents-title">
+  <div class="words">
+    <h2 id="agents-title">{agents.title}</h2>
+    <p>{agents.text}</p>
+    <p class="dim">{agents.note}</p>
+  </div>
+  <div class="flow">
+    <ol>
+      {agents.steps.map(([name, text]) => (
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.500" /><path d="M7 12.500l3.500 3.500 6.500-7.500" /></svg>
+          <b>{name}</b>
+          <span>{text}</span>
+          {name === 'Build' && <div class="lanes" aria-hidden="true"><i></i><i></i><i></i></div>}
+        </li>
+      ))}
+    </ol>
+    <div class="foot">
+      <button type="button" class="btn">Start a ticket</button>
+      <p role="status">Waiting for work</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .agents { background: #17181a; color: #f4f3f0; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px clamp(32px, 6vw, 96px); align-items: center; }
+  .words { display: grid; gap: 18px; }
+  .words h2 { font-size: clamp(36px, 4.6vw, 68px); line-height: 1; letter-spacing: -0.045em; }
+  .words p { max-width: 30em; }
+  .dim, li span, .foot p { color: #a9abb0; }
+  .flow { background: #242629; border-radius: calc(var(--r) - 8px); padding: clamp(16px, 2vw, 28px); }
+  li { display: grid; grid-template-columns: 24px 92px minmax(0, 1fr); gap: 4px 14px; align-items: center; padding-block: 14px; border-bottom: 1px solid #3a3d41; }
+  li:first-child { padding-top: 4px; }
+  b { font-weight: 600; }
+  svg { width: 24px; }
+  circle { fill: transparent; stroke: #5b5f66; stroke-width: 2; transition: fill 0.3s, stroke 0.3s; }
+  path { fill: none; stroke: #17181a; stroke-width: 2.600; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+  li.now circle { stroke: #8aa6ff; stroke-dasharray: 44 22; transform-origin: center; animation: spin 0.9s linear infinite; }
+  li.done circle { fill: #8aa6ff; stroke: #8aa6ff; }
+  li.done path { opacity: 1; }
+  @keyframes spin { to { rotate: 1turn; } }
+  .lanes { grid-column: 2 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+  .lanes i { height: 6px; border-radius: 9px; background: linear-gradient(#8aa6ff, #8aa6ff) no-repeat 0 / 0% #3a3d41; }
+  li:is(.now, .done) .lanes i { background-size: 100%; transition: background-size 1.5s ease-in-out; }
+  li:is(.now, .done) .lanes i:nth-child(2) { transition-duration: 2.3s; }
+  li:is(.now, .done) .lanes i:nth-child(3) { transition-duration: 1.9s; }
+  .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding-top: 20px; }
+  .btn { background: #f4f3f0; color: #17181a; min-width: 190px; }
+  .btn.ask { background: #8aa6ff; }
+  .btn:focus-visible { outline-color: #8aa6ff; }
+  @media (max-width: 860px) { .agents { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 480px) { li span { grid-column: 2 / -1; } }
+</style>
+
+<script>
+  const flow = document.querySelector('.flow')!;
+  const rows = [...flow.querySelectorAll('li')];
+  const button = flow.querySelector('button')!;
+  const status = flow.querySelector('[role=status]')!;
+  const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+
+  const run = async (row: number, text: string, ms: number) => {
+    status.textContent = text;
+    rows[row].classList.add('now');
+    await wait(ms);
+    rows[row].classList.replace('now', 'done');
+  };
+  // Hands control back to the visitor until they press the button.
+  const ask = (label: string, text: string, approve = true) =>
+    new Promise<void>((go) => {
+      status.textContent = text;
+      button.textContent = label;
+      button.classList.toggle('ask', approve);
+      button.ariaDisabled = null;
+      const press = () => {
+        button.removeEventListener('click', press);
+        button.ariaDisabled = 'true';
+        go();
+      };
+      button.addEventListener('click', press);
+    });
+
+  (async () => {
+    await ask('Start a ticket', 'Waiting for work', false);
+    while (true) {
+      rows.forEach((row) => row.classList.remove('done'));
+      await run(0, 'Reading', 1000);
+      await run(1, 'Planning', 1000);
+      await ask('Approve the plan', 'Your call');
+      await run(2, 'Building', 2400);
+      await run(3, 'Reviewing', 1200);
+      await ask('Approve the result', 'Your call');
+      await run(4, 'Saving what was learned', 900);
+      await ask('Start another', 'Shipped', false);
+    }
+  })();
+</script>

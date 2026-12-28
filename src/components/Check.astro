@@ -1,0 +1,74 @@
+---
+const steps = ['Document', 'Selfie', 'Result'];
+---
+<div class="device kyc" data-step="0">
+  <ol class="bar">{steps.map((s) => <li>{s}</li>)}</ol>
+  <div class="stage" aria-hidden="true">
+    <svg class="id" viewBox="0 0 240 152">
+      <rect width="240" height="152" rx="14" fill="var(--field)" />
+      <path d="M0 40V14A14 14 0 0 1 14 0h212a14 14 0 0 1 14 14v26z" fill="#fff" opacity=".16" />
+      <rect x="18" y="56" width="62" height="76" rx="8" fill="#fff" />
+      <circle cx="49" cy="84" r="13" fill="var(--field)" /><path d="M27 132c2-19 10-27 22-27s20 8 22 27z" fill="var(--field)" />
+      <path d="M98 66h98M98 86h70M98 106h84M98 126h44" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".8" />
+      <path d="M18 20h70" stroke="#fff" stroke-width="8" stroke-linecap="round" />
+    </svg>
+    <i class="scan"></i>
+    <svg class="face" viewBox="0 0 160 190">
+      <ellipse cx="80" cy="95" rx="66" ry="84" fill="var(--sky)" />
+      <path d="M37 158c6-24 22-32 43-32s37 8 43 32c-12 13-26 21-43 21s-31-8-43-21z" fill="var(--field)" />
+      <path d="M66 104h28v28a14 14 0 0 1-28 0z" fill="#c98f6b" /><ellipse cx="80" cy="82" rx="29" ry="36" fill="#e3ab86" />
+      <path d="M50 78c-3-31 12-43 31-43s34 13 29 43c-5-14-13-21-29-21s-26 6-31 21z" fill="#2b2320" />
+      <path d="M69 82v5M91 82v5M71 101q9 7 18 0" fill="none" stroke="#2b2320" stroke-width="3.5" stroke-linecap="round" />
+      <ellipse class="ring" cx="80" cy="95" rx="72" ry="90" fill="none" stroke="var(--blue)" stroke-width="5" pathLength="1" />
+    </svg>
+    <svg class="ok" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="var(--field)" /><path d="M36 62l17 17 32-36" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" /></svg>
+  </div>
+  <p class="say" role="status">Ready</p>
+  <button type="button" class="btn">Run a check</button>
+</div>
+
+<style>
+  .kyc { display: grid; gap: 18px; }
+  .bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; font-size: 14px; color: var(--soft); }
+  .bar li::before { content: ''; display: block; height: 5px; border-radius: 9px; background: var(--line); margin-bottom: 7px; transition: background 0.4s; }
+  .kyc:is([data-step='1'], [data-step='2'], [data-step='3']) li:nth-child(1)::before,
+  .kyc:is([data-step='2'], [data-step='3']) li:nth-child(2)::before,
+  .kyc[data-step='3'] li:nth-child(3)::before { background: var(--blue); }
+  .stage { position: relative; height: 200px; border-radius: 18px; background: var(--quiet); overflow: hidden; }
+  .stage svg { position: absolute; inset: 0; margin: auto; transition: opacity 0.4s, transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1); }
+  .id { width: 220px; }
+  .face { height: 184px; }
+  .ok { width: 108px; }
+  .face, .ok { opacity: 0; transform: scale(0.82); }
+  .kyc:is([data-step='2'], [data-step='3']) .id { opacity: 0; transform: translateY(-24px) scale(0.9); }
+  .kyc[data-step='2'] .face, .kyc[data-step='3'] .ok { opacity: 1; transform: none; }
+  .scan { position: absolute; inset: 0 24px auto; height: 3px; border-radius: 9px; background: var(--ink); opacity: 0; }
+  .kyc[data-step='1'] .scan { animation: scan 1.6s ease-in-out; }
+  @keyframes scan { 0% { opacity: 1; top: 24px; } 50% { top: 172px; } 100% { opacity: 1; top: 24px; } }
+  .ring { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0s; }
+  .kyc[data-step='2'] .ring { stroke-dashoffset: 0; transition: stroke-dashoffset 1.5s ease-in-out 0.2s; }
+  .say { text-align: center; font-weight: 600; }
+</style>
+
+<script>
+  const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+  document.querySelectorAll<HTMLElement>('.kyc').forEach((el) => {
+    const button = el.querySelector('button')!;
+    const say = el.querySelector('.say')!;
+    const go = (step: number, text: string) => {
+      el.dataset.step = String(step);
+      say.textContent = text;
+    };
+    button.addEventListener('click', async () => {
+      if (button.ariaDisabled === 'true') return;
+      button.ariaDisabled = 'true';
+      go(1, 'Reading the document');
+      await wait(1700);
+      go(2, 'Matching the face');
+      await wait(1900);
+      go(3, 'Identity confirmed');
+      button.textContent = 'Run it again';
+      button.ariaDisabled = null;
+    });
+  });
+</script>

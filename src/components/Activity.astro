@@ -1,0 +1,21 @@
+---
+import github from '../data/github.json';
+import { site } from '../data/site';
+const days = github.days as [string, number][];
+const total = days.reduce((sum, [, n]) => sum + n, 0).toLocaleString('en');
+const weeks: number[] = [];
+days.forEach(([, n], i) => (weeks[Math.floor(i / 7)] = (weeks[Math.floor(i / 7)] ?? 0) + n));
+const top = Math.max(...weeks);
+---
+<a class="panel activity" href={site.github}>
+  <p><b>{total}</b> GitHub contributions in the past year. Most of the code is private.</p>
+  <span aria-hidden="true">{weeks.map((n) => <i style={`height:${Math.max(4, (n / top) * 100).toFixed(1)}%`}></i>)}</span>
+</a>
+
+<style>
+  .activity { display: flex; flex-direction: column; justify-content: space-between; gap: 32px; text-decoration: none; }
+  .activity:hover p { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  b { font-weight: 600; }
+  span { display: flex; align-items: end; gap: 2px; height: 72px; }
+  i { flex: 1; background: var(--blue); border-radius: 9px; }
+</style>

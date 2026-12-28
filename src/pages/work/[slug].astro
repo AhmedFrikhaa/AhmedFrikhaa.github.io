@@ -1,0 +1,61 @@
+---
+import Base from '../../layouts/Base.astro';
+import Check from '../../components/Check.astro';
+import Dispatch from '../../components/Dispatch.astro';
+import { work } from '../../data/site';
+
+export const getStaticPaths = () =>
+  work.map((job, i) => ({ params: { slug: job.slug }, props: { job, next: work[(i + 1) % work.length] } }));
+const { job, next } = Astro.props;
+---
+<Base title={`${job.name}, by Ahmed Frikha`} description={job.intro}>
+  <div class="top">
+    <div class="panel words">
+      <div>
+        <h1>{job.name}</h1>
+        <p class="soft">{job.role}<br />{job.dates}</p>
+      </div>
+      <p class="intro">{job.intro}</p>
+      <dl>{job.numbers.map(([n, what]) => <div><dt class="soft">{what}</dt><dd>{n}</dd></div>)}</dl>
+    </div>
+    <figure class="panel">
+      <div class={`well ${job.demo}`} style={`view-transition-name:${job.slug}`}>
+        {job.demo === 'check' ? <Check /> : <Dispatch />}
+      </div>
+      <figcaption class="soft">A simplified demo, not the real product.</figcaption>
+    </figure>
+  </div>
+
+  <section class="panel" aria-labelledby="built">
+    <h2 id="built">The work</h2>
+    <ul>{job.points.map(([title, text]) => <li><h3>{title}</h3><p>{text}</p></li>)}</ul>
+    <p class="soft stack">{job.stack}</p>
+  </section>
+
+  <a class="panel next" href={`/work/${next.slug}/`}><span class="soft">Next</span><b>{next.name}</b></a>
+</Base>
+
+<style>
+  .top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
+  .words { display: flex; flex-direction: column; justify-content: space-between; gap: 36px; }
+  h1 { font-size: clamp(40px, 5.6vw, 84px); margin-bottom: 14px; }
+  .intro { font-size: clamp(21px, 1.9vw, 27px); line-height: 1.32; letter-spacing: -0.015em; }
+  dl { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 24px clamp(28px, 4vw, 64px); }
+  dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+  dd { font-size: clamp(32px, 3.6vw, 52px); font-weight: 600; letter-spacing: -0.04em; line-height: 1.1; }
+  figure { margin: 0; padding: 8px; display: flex; flex-direction: column; }
+  figure .well { flex: 1; min-height: 500px; }
+  figcaption { padding: 12px 14px 8px; font-size: 16px; }
+  section { margin-top: var(--gap); }
+  li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 6px 32px; padding-block: 22px; border-top: 1px solid var(--line); }
+  ul { margin-top: 28px; }
+  h3 { font-size: 21px; line-height: 1.3; letter-spacing: -0.02em; }
+  .stack { padding-top: 22px; border-top: 1px solid var(--line); }
+  .next { margin-top: var(--gap); display: flex; justify-content: space-between; align-items: baseline; text-decoration: none; }
+  .next b { font-size: clamp(24px, 3vw, 42px); font-weight: 600; letter-spacing: -0.035em; }
+  .next:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.15em; }
+  @media (max-width: 860px) {
+    .top, li { grid-template-columns: minmax(0, 1fr); }
+    figure .well { min-height: 440px; }
+  }
+</style>
