@@ -29,7 +29,7 @@ export const work = [
   },
   {
     slug: 'meds-on-wheels',
-    demo: 'dispatch',
+    demo: 'compare',
     name: 'Meds On Wheels',
     role: 'Full stack developer, contract',
     dates: 'Jun 2024 to now',
@@ -39,7 +39,7 @@ export const work = [
     points: [
       ['Two platforms', 'One for pharmacies, one for the team behind them. Both rebuilt on a new stack.'],
       ['Couriers', 'Canada Post, Purolator, Uber and in‑house drivers, all connected.'],
-      ['Broadcasting', 'One request goes out to the available drivers and vendors.'],
+      ['Announcements', 'Messages from admins to pharmacies, with read receipts.'],
       ['Payments', 'Payments through Authorize.net, invoices through QuickBooks.'],
       ['Partners', 'Other applications plug in through the API.'],
     ],

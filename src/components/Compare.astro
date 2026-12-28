@@ -1,0 +1,91 @@
+---
+const couriers = ['Courier A', 'Courier B', 'Courier C', 'Courier D'];
+---
+<form class="device cmp">
+  <div class="order">
+    <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="var(--field)" /><path d="M22 12v20M12 22h20" stroke="#fff" stroke-width="6" stroke-linecap="round" /></svg>
+    <p><b>New delivery</b><br /><span class="soft">Pharmacy to patient</span></p>
+  </div>
+  <fieldset disabled>
+    <legend class="sr">Choose a courier</legend>
+    {couriers.map((c) => (
+      <label><input type="radio" name="courier" value={c} /><i aria-hidden="true">{c.slice(-1)}</i><span>{c}</span><em>Price?</em></label>
+    ))}
+  </fieldset>
+  <p class="sr" role="status"></p>
+  <button type="submit" class="btn">Compare prices</button>
+</form>
+
+<style>
+  .cmp { display: grid; gap: 16px; }
+  .order { display: flex; gap: 12px; align-items: center; line-height: 1.3; }
+  .order svg { width: 44px; flex: none; }
+  .order span { font-size: 16px; }
+  fieldset { display: grid; gap: 6px; border: 0; margin: 0; padding: 0; }
+  label { position: relative; display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; padding: 9px 14px 9px 9px; border-radius: 16px; background: var(--quiet); transition: background 0.25s, color 0.25s; }
+  fieldset:enabled label { cursor: pointer; }
+  input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: inherit; }
+  i { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--sun); font-style: normal; font-weight: 700; font-size: 15px; }
+  em { font-style: normal; font-size: 16px; color: var(--soft); }
+  label.priced em { color: inherit; font-weight: 600; animation: pop 0.35s ease-out; }
+  @keyframes pop { from { opacity: 0; transform: translateY(8px); } }
+  label:has(:checked) { background: var(--field); color: #fff; }
+  label:has(:checked) i { background: #fff; color: var(--field); }
+  label:has(:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; }
+</style>
+
+<script>
+  const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+  document.querySelectorAll<HTMLFormElement>('.cmp').forEach((form) => {
+    const set = form.querySelector('fieldset')!;
+    const button = form.querySelector('button')!;
+    const status = form.querySelector('[role=status]')!;
+    const rows = [...form.querySelectorAll('label')];
+    const radio = (row: Element) => row.querySelector('input')!;
+    const tag = (row: Element, text: string) => (row.querySelector('em')!.textContent = text);
+    let choosing = false;
+
+    const offer = () => {
+      button.textContent = `Book ${rows.map(radio).find((r) => r.checked)!.value}`;
+    };
+    form.addEventListener('change', offer);
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (button.ariaDisabled === 'true') return;
+
+      if (choosing) {
+        const won = rows.find((row) => radio(row).checked)!;
+        choosing = false;
+        set.disabled = true;
+        tag(won, 'Booked');
+        status.textContent = `${radio(won).value} booked`;
+        button.textContent = 'Compare again';
+        return;
+      }
+
+      button.ariaDisabled = 'true';
+      rows.forEach((row) => {
+        radio(row).checked = false;
+        row.classList.remove('priced');
+        tag(row, '…');
+      });
+      // Four different sample prices, arriving one by one.
+      const prices = [8, 9, 11, 12, 14, 15, 17].sort(() => Math.random() - 0.5).slice(0, rows.length);
+      for (const [i, row] of rows.entries()) {
+        await wait(380);
+        row.classList.add('priced');
+        tag(row, `$${prices[i]}`);
+      }
+      await wait(300);
+      const best = prices.indexOf(Math.min(...prices));
+      radio(rows[best]).checked = true;
+      set.disabled = false;
+      choosing = true;
+      offer();
+      status.textContent = `${radio(rows[best]).value} is the cheapest, at $${prices[best]}`;
+      button.ariaDisabled = null;
+    });
+  });
+</script>

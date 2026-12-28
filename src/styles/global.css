@@ -44,7 +44,7 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em
 /* Demo wells, shared by the home panels and the project pages */
 .well { border-radius: calc(var(--r) - 8px); display: grid; place-items: center; padding: 28px 18px; min-height: 460px; }
 .well.check { background: var(--sky); }
-.well.dispatch { background: var(--sun); }
+.well.compare { background: var(--sun); }
 .device { width: min(100%, 340px); background: var(--panel); border-radius: 28px; box-shadow: var(--lift); padding: 20px; }
 
 @media (prefers-reduced-motion: reduce) {

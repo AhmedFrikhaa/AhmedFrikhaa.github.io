@@ -1,0 +1,108 @@
+---
+// The path of one delivery through the platform. Sample data, generic couriers.
+const steps = [
+  ['Request', 'A pharmacy enters the address and the parcel.'],
+  ['Quotes', 'Couriers are priced side by side.'],
+  ['Booking', 'The chosen courier gets the order.'],
+  ['Tracking', 'Every courier reports differently. The pharmacy sees one status.'],
+  ['Invoice', 'Deliveries are billed monthly and paid online.'],
+];
+---
+<section class="panel route" aria-labelledby="route-title">
+  <div class="head">
+    <div>
+      <h2 id="route-title">How it works</h2>
+      <p class="soft">The path of one delivery, simplified.</p>
+    </div>
+    <button type="button" class="btn">Follow a delivery</button>
+  </div>
+  <ol>
+    {steps.map(([name, text], i) => (
+      <li>
+        <i class="dot" aria-hidden="true"></i>
+        <div class="tile" aria-hidden="true">
+          {i === 0 && <svg viewBox="0 0 96 80"><path d="M48 6l36 16v36L48 74 12 58V22z" fill="var(--sun)" /><path d="M48 38l36-16v36L48 74z" fill="#0002" /><path d="M12 22l36 16 36-16M48 38v36M30 14l36 16v12" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round" /></svg>}
+          {i === 1 && <div class="list"><p class="best">Courier A <b>$9</b></p><p>Courier B <b>$12</b></p><p>Courier C <b>$14</b></p></div>}
+          {i === 2 && <div class="list one"><p class="best">Courier A <b>Booked</b></p></div>}
+          {i === 3 && <div class="list"><p>Picked up</p><p>On the way</p><p class="best">Delivered</p></div>}
+          {i === 4 && <svg viewBox="0 0 96 80"><path d="M22 4h52v72l-8.700-6-8.700 6-8.600-6-8.700 6-8.600-6-8.700 6z" fill="var(--panel)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round" /><path d="M34 22h28M34 34h28" stroke="var(--soft)" stroke-width="4" stroke-linecap="round" /><path d="M34 50h28" stroke="var(--blue)" stroke-width="6" stroke-linecap="round" /></svg>}
+        </div>
+        <h3>{name}</h3>
+        <p class="soft">{text}</p>
+      </li>
+    ))}
+  </ol>
+  <p class="sr" role="status"></p>
+</section>
+
+<style>
+  .route { margin-top: var(--gap); }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px; }
+  .head p { margin-top: 8px; }
+  ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--gap); margin-top: 36px; }
+  li { position: relative; padding-top: 34px; transition: opacity 0.35s; }
+  li::before { content: ''; position: absolute; top: 8px; left: 0; right: calc(-1 * var(--gap)); height: 3px; background: linear-gradient(var(--blue), var(--blue)) no-repeat 0 / 100% var(--line); }
+  li:last-child::before { right: auto; width: 0; }
+  .dot { position: absolute; top: 0; left: 0; width: 19px; height: 19px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 5px var(--panel); transition: background 0.3s; }
+  .tile { height: 168px; border-radius: 20px; background: var(--quiet); display: grid; place-items: center; padding: 14px; }
+  .tile svg { width: 92px; }
+  .list { width: 100%; display: grid; gap: 6px; font-size: 15px; }
+  .list p { display: flex; justify-content: space-between; gap: 8px; padding: 8px 11px; border-radius: 11px; background: var(--panel); white-space: nowrap; }
+  .list b { font-weight: 600; }
+  .list .best { background: var(--field); color: #fff; }
+  h3 { font-size: 21px; margin: 18px 0 6px; line-height: 1.3; letter-spacing: -0.02em; }
+  .route[data-run] li { opacity: 0.32; }
+  .route[data-run] li::before { background-size: 0% 100%; }
+  .route[data-run] .dot { background: var(--line); }
+  .route[data-run] li.on { opacity: 1; }
+  .route[data-run] li.on .dot { background: var(--blue); }
+  .route[data-run] li.past::before { background-size: 100% 100%; transition: background-size 0.6s ease-in-out; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (max-width: 1000px) {
+    ol { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    li { display: grid; grid-template-columns: minmax(0, 1fr) 210px; column-gap: 18px; align-content: center; padding: 0 0 28px 38px; }
+    li::before, li:last-child::before { top: 6px; bottom: -6px; left: 8px; right: auto; width: 3px; height: auto; }
+    li:last-child::before { display: none; }
+    li:last-child { padding-bottom: 0; }
+    .dot { top: 4px; }
+    .tile { grid-column: 2; grid-row: 1 / 3; height: 154px; }
+    .tile svg { width: 74px; }
+    h3 { margin: 0 0 4px; align-self: end; }
+    li > p { align-self: start; }
+    .route[data-run] li::before { background-size: 100% 0%; }
+  }
+  @media (max-width: 560px) {
+    li { grid-template-columns: minmax(0, 1fr); }
+    .tile { grid-column: 1; grid-row: auto; order: 3; margin-top: 12px; height: auto; min-height: 104px; }
+    .list { max-width: 220px; }
+    .list p { padding-block: 6px; }
+  }
+</style>
+
+<script>
+  const route = document.querySelector<HTMLElement>('.route')!;
+  const button = route.querySelector('button')!;
+  const status = route.querySelector('[role=status]')!;
+  const steps = [...route.querySelectorAll('li')];
+  const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+
+  button.addEventListener('click', async () => {
+    if (button.ariaDisabled === 'true') return;
+    button.ariaDisabled = 'true';
+    steps.forEach((s) => s.classList.remove('on', 'past'));
+    route.dataset.run = '';
+    for (const [i, step] of steps.entries()) {
+      step.classList.add('on');
+      status.textContent = step.querySelector('h3')!.textContent;
+      await wait(1000);
+      if (i < steps.length - 1) {
+        step.classList.add('past');
+        await wait(600);
+      }
+    }
+    delete route.dataset.run;
+    status.textContent = 'Delivered and invoiced';
+    button.textContent = 'Follow another';
+    button.ariaDisabled = null;
+  });
+</script>

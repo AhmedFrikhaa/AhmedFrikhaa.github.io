@@ -1,7 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Check from '../../components/Check.astro';
-import Dispatch from '../../components/Dispatch.astro';
+import Compare from '../../components/Compare.astro';
+import Flow from '../../components/Flow.astro';
 import { work } from '../../data/site';
 
 export const getStaticPaths = () =>
@@ -20,11 +21,13 @@ const { job, next } = Astro.props;
     </div>
     <figure class="panel">
       <div class={`well ${job.demo}`} style={`view-transition-name:${job.slug}`}>
-        {job.demo === 'check' ? <Check /> : <Dispatch />}
+        {job.demo === 'check' ? <Check /> : <Compare />}
       </div>
       <figcaption class="soft">A simplified demo, not the real product.</figcaption>
     </figure>
   </div>
+
+  {job.demo === 'compare' && <Flow />}
 
   <section class="panel" aria-labelledby="built">
     <h2 id="built">The work</h2>
