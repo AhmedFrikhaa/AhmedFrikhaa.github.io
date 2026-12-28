@@ -17,6 +17,12 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={url} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:image" content={new URL('/og.png', Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Software, built end to end. Ahmed Frikha, software engineer in Barcelona." />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href={url} />
     <script is:inline>
       // Dark is the default. Runs before the first paint, so a saved light theme never flashes.
