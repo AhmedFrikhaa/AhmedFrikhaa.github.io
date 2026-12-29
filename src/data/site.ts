@@ -20,12 +20,34 @@ export const work = [
     intro: 'Online businesses need to know who is on the other side of the screen. Surt AI checks.',
     numbers: [['1M+', 'identity checks a month'], ['6', 'countries with clients']],
     points: [
-      ['Admin platform', 'A new internal tool for managing clients, users and activity. One engineer, start to finish.'],
       ['Identity and fraud', 'New features for identity checks, fraud detection and transaction monitoring.'],
       ['Client SDKs', 'Contributions to the kits that put identity checks inside customers’ own apps.'],
       ['CI/CD', 'Automated pipelines for several repositories.'],
     ],
-    stack: 'React, Astro, TypeScript',
+    study: {
+      title: 'The admin platform',
+      sub: 'A new internal tool, built by one engineer from start to finish.',
+      parts: [
+        ['The need', 'Replace the old admin tool with one place to manage clients, control access and keep an eye on the platform.'],
+        ['The approach', 'Every exchange with the backend follows a typed contract, so wrong data is caught early instead of reaching the screen.'],
+        ['The result', 'The old tool is gone. Clients, permissions and system health sit together, and people see only what their role allows.'],
+      ],
+    },
+    flow: {
+      title: 'From code to release',
+      sub: 'The path of one change, simplified.',
+      button: 'Follow a change',
+      again: 'Follow another',
+      end: 'Released',
+      steps: [
+        ['code', 'Change', 'Every change starts as a pull request.'],
+        ['checks', 'Checks', 'Style, types and tests run on their own.'],
+        ['build', 'Build', 'The app has to build before anyone merges it.'],
+        ['staging', 'Staging', 'Two test environments come before the real one.'],
+        ['live', 'Release', 'It goes live, and the team gets the release notes.'],
+      ],
+    },
+    stack: 'React, Next.js, Astro, TypeScript',
   },
   {
     slug: 'meds-on-wheels',
@@ -44,6 +66,21 @@ export const work = [
       ['Payments', 'Payments through Authorize.net, invoices through QuickBooks.'],
       ['Partners', 'Other applications plug in through the API.'],
     ],
+    study: null,
+    flow: {
+      title: 'How it works',
+      sub: 'The path of one delivery, simplified.',
+      button: 'Follow a delivery',
+      again: 'Follow another',
+      end: 'Delivered and invoiced',
+      steps: [
+        ['parcel', 'Request', 'A pharmacy enters the address and the parcel.'],
+        ['quotes', 'Quotes', 'Couriers are priced side by side.'],
+        ['booked', 'Booking', 'The chosen courier gets the order.'],
+        ['tracking', 'Tracking', 'Every courier reports differently. The pharmacy sees one status.'],
+        ['invoice', 'Invoice', 'Deliveries are billed monthly and paid online.'],
+      ],
+    },
     stack: 'React, TypeScript, Python, AWS Lambda, Node.js, Electron',
   },
 ] as const;
