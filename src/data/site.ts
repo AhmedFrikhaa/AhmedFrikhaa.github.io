@@ -4,7 +4,7 @@ export const site = {
   title: 'Ahmed Frikha, software engineer',
   description: 'Software, built end to end. Software engineer in Barcelona.',
   email: 'ahmedfrikha59@gmail.com',
-  cv: '', // Put the PDF in public/ and its path here (e.g. '/Ahmed_Frikha_CV.pdf') to show the CV links.
+  cv: '/Ahmed_Frikha_CV.pdf', // The version without a phone number. Set to '' to hide the CV links.
   github: 'https://github.com/AhmedFrikhaa',
   linkedin: 'https://www.linkedin.com/in/ahmed-frikha-0461ba210/',
 };
