@@ -10,6 +10,7 @@
   --sky: light-dark(#d5e1ff, #22367c);
   --sun: light-dark(#ffe2a0, #75500f);
   --field: #1f4fe0;
+  --glow: light-dark(#1f4fe02e, #2f62ff4d);
   --lift: 0 1px 2px #0000000d, 0 12px 32px -12px light-dark(#17181a2e, #000000a0);
   --r: clamp(24px, 2.4vw, 36px);
   --pad: clamp(22px, 2.4vw, 36px);
@@ -32,6 +33,10 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em
 
 .page { max-width: 1440px; margin-inline: auto; padding-inline: clamp(14px, 2.4vw, 36px); padding-bottom: clamp(14px, 2.4vw, 36px); }
 .panel { background: var(--panel); border-radius: var(--r); padding: var(--pad); }
+.panel { transition: opacity 0.7s ease-out, translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.panel.wait { opacity: 0; translate: 0 32px; }
+@media print { .panel.wait { opacity: 1; translate: none; } }
+.glow { position: absolute; z-index: -1; inset: 0 0 auto; height: min(900px, 110vh); pointer-events: none; background: radial-gradient(60% 75% at 22% 0%, var(--glow), transparent 72%); }
 .soft { color: var(--soft); }
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px; border: 0; border-radius: 99px; background: var(--ink); color: var(--panel); font: inherit; font-weight: 600; font-size: 17px; text-decoration: none; cursor: pointer; transition: transform 0.2s, opacity 0.2s; }
 .btn:hover { opacity: 0.86; }

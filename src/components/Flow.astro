@@ -56,7 +56,7 @@ const { title, sub, button, again, end, steps } = Astro.props;
   .route[data-run] .dot { background: var(--line); }
   .route[data-run] li.on { opacity: 1; }
   .route[data-run] li.on .dot { background: var(--blue); }
-  .route[data-run] li.past::before { background-size: 100% 100%; transition: background-size 0.6s ease-in-out; }
+  .route[data-run] li.past::before { background-size: 100% 100%; transition: background-size 0.35s ease-in-out; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   @media (max-width: 1000px) {
     ol { grid-template-columns: minmax(0, 1fr); gap: 0; }
@@ -86,23 +86,52 @@ const { title, sub, button, again, end, steps } = Astro.props;
   const steps = [...route.querySelectorAll('li')];
   const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
-  button.addEventListener('click', async () => {
-    if (button.ariaDisabled === 'true') return;
-    button.ariaDisabled = 'true';
+  // Resolves once an element has come far enough into view (or has been scrolled past).
+  const reached = (el: Element) =>
+    new Promise<void>((done) => {
+      new IntersectionObserver(([e], io) => {
+        if (!e.isIntersecting && e.boundingClientRect.top > 0) return;
+        io.disconnect();
+        done();
+      }, { rootMargin: '0px 0px -25% 0px' }).observe(el);
+    });
+
+  // A tap always starts over, so an earlier run stops as soon as it is no longer the latest.
+  let latest = 0;
+  const play = async (announce: boolean) => {
+    const run = ++latest;
     steps.forEach((s) => s.classList.remove('on', 'past'));
     route.dataset.run = '';
     for (const [i, step] of steps.entries()) {
+      // Stacked on phones: each step waits for the reader to get there.
+      await reached(step);
+      if (run !== latest) return;
       step.classList.add('on');
-      status.textContent = step.querySelector('h3')!.textContent;
-      await wait(1000);
+      if (announce) status.textContent = step.querySelector('h3')!.textContent;
+      await wait(620);
+      if (run !== latest) return;
       if (i < steps.length - 1) {
         step.classList.add('past');
-        await wait(600);
+        await wait(350);
       }
     }
     delete route.dataset.run;
-    status.textContent = route.dataset.end!;
+    if (announce) status.textContent = route.dataset.end!;
     button.textContent = route.dataset.again!;
-    button.ariaDisabled = null;
+  };
+
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  button.addEventListener('click', () => {
+    // Bring the first step up if it sits too low on the screen to start.
+    if (steps[0].getBoundingClientRect().top > innerHeight * 0.6) {
+      steps[0].scrollIntoView({ block: 'center', behavior: calm ? 'instant' : 'smooth' });
+    }
+    play(true);
   });
+
+  // Plays once by itself when the reader arrives, in under five seconds.
+  if (!calm) {
+    reached(steps[0].querySelector('.tile')!).then(() => { if (!latest) play(false); });
+  }
 </script>

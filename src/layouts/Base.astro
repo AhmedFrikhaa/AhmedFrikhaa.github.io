@@ -34,6 +34,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
+    <div class="glow" aria-hidden="true"></div>
     <div class="page">
       <header>
         <a class="name" href="/">{site.name}</a>
@@ -84,4 +85,24 @@ const url = new URL(Astro.url.pathname, Astro.site);
     sync();
   });
   sync();
+</script>
+
+<script>
+  // Panels below the first screen rise in once. Without JS or with reduced motion, they are simply there.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const seen = new IntersectionObserver((entries) => {
+      entries.filter((e) => e.isIntersecting).forEach((e, i) => {
+        const panel = e.target as HTMLElement;
+        panel.style.transitionDelay = `${i * 90}ms`;
+        panel.classList.remove('wait');
+        panel.addEventListener('transitionend', () => (panel.style.transitionDelay = ''), { once: true });
+        seen.unobserve(panel);
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.panel').forEach((panel) => {
+      if (panel.getBoundingClientRect().top < innerHeight) return;
+      panel.classList.add('wait');
+      seen.observe(panel);
+    });
+  }
 </script>
